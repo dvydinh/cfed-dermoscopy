@@ -1,0 +1,43 @@
+{
+  "pilot_directory": "/content/drive/MyDrive/DUG-CPF/results/cfed/pilot-l4-v1",
+  "pilot_hashes": {
+    "pilot_gate.json": "229233f84d224a2efaa57b62166f73990692f0b329da2ea159774fbbd5a0d2f5",
+    "pilot_scores.csv": "6f5403195762680b2907d2e688b66504a4a63bf9e7ff658aff83663e1b8c6e38",
+    "folds.csv": "248fae495d7857a275bec64a6536bfae607f60add68c654e74e5c31e25200a13",
+    "environment.json": "5047541d5f3de496ac1b7b3ae95e62a08129b4110fddda416d8d0b1a4c464e9c",
+    "cfed_pilot.py": "03a6ffaf6ff2b83147edf3a539340da21f88ba4d14a844d2a80a03057b1c48fd"
+  },
+  "official_sources": {
+    "ISIC2018_Task3_Test_GroundTruth.zip": {
+      "url": "https://isic-archive.s3.amazonaws.com/challenges/2018/ISIC2018_Task3_Test_GroundTruth.zip",
+      "sha256": "461561de4d490b9f44bd6f2efd87046cd91ac7ee430ef8e97443c7c33b2912ce"
+    },
+    "ISIC2018_Task3_Test_Supplement.csv": {
+      "url": "https://isic-archive.s3.amazonaws.com/challenges/2018/ISIC2018_Task3_Test_Supplement.csv",
+      "sha256": "a64317b08f64f29daadde9431cb6cb64215ffa6ce31106243d076a8199b87428"
+    },
+    "harvard_test_metadata.csv": {
+      "url": "https://dataverse.harvard.edu/api/access/datafile/6924466?format=original",
+      "sha256": "40ec93c1a1264586cd1a3b636b2fbc2c46c7c4c17eb5c05115939c045ffa7896"
+    }
+  },
+  "pilot_gate": {
+    "lambda": 0.5,
+    "compact_lr": 0.001,
+    "convnext_delta_BA_pp": 5.665253742019805,
+    "convnext_delta_balanced_NLL": -0.8463500452885857,
+    "compact_delta_BA_pp": -1.7156634801476944,
+    "G1a": true,
+    "G1b": false,
+    "proposed_primary": "M vs B1"
+  },
+  "primary_endpoint": "Balanced accuracy difference, M minus B1",
+  "test_images": 1512,
+  "test_manifest_sha256": "de8a4124b8423a6c2c4c9a3e3fc5a4e46193b9a03c80fed65cb2446494f34002",
+  "missing_lesion_ids": 0,
+  "development_test_image_id_matches": [],
+  "development_test_lesion_id_matches": [],
+  "image_content_overlap_audit": "pending",
+  "team_test_exposure_declaration": "pending",
+  "protocol_locked": false
+}

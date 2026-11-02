@@ -1,0 +1,14 @@
+{
+  "development_images": 10015,
+  "test_images": 1512,
+  "ham_hash_source": "/content/drive/MyDrive/DUG-CPF/external/HIBA/doi-587329/overlap-audit-v1/HAM_096cc8141930_hashes.csv",
+  "ham_hash_source_sha256": "bf383f9f98fb380005cc64a09da38e346baeee223259eda2311762b43af19c13",
+  "test_archive_url": "https://isic-archive.s3.amazonaws.com/challenges/2018/ISIC2018_Task3_Test_Input.zip",
+  "test_archive_sha256": "aa90bd5308259bf5fdcc6048b09dd70416d527d1200e5148aef8ae94f8678b60",
+  "phash_max_hamming_distance": 6,
+  "exact_pairs": 0,
+  "confirmed_development_images": 0,
+  "perceptual_only_pairs_for_review": 349,
+  "test_images_flagged_for_review": 101,
+  "development_images_flagged_for_review": 222
+}

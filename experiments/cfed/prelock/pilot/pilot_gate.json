@@ -1,0 +1,10 @@
+{
+  "lambda": 0.5,
+  "compact_lr": 0.001,
+  "convnext_delta_BA_pp": 5.665253742019805,
+  "convnext_delta_balanced_NLL": -0.8463500452885857,
+  "compact_delta_BA_pp": -1.7156634801476944,
+  "G1a": true,
+  "G1b": false,
+  "proposed_primary": "M vs B1"
+}

@@ -1,0 +1,27 @@
+{
+  "gpu": "NVIDIA L4",
+  "torch": "2.14.1+cu130",
+  "cuda": "13.0",
+  "timm": "1.0.32",
+  "amp": "torch.bfloat16",
+  "folds_sha256": "248fae495d7857a275bec64a6536bfae607f60add68c654e74e5c31e25200a13",
+  "classes": [
+    "akiec",
+    "bcc",
+    "bkl",
+    "df",
+    "mel",
+    "nv",
+    "vasc"
+  ],
+  "batch": 32,
+  "epochs": 20,
+  "weight_decay": 0.01,
+  "drop_rate": 0.2,
+  "warmup_epochs": 2,
+  "image_size": 224,
+  "selection": "final epoch",
+  "pilot_holdout_fold": 4,
+  "source_sha256": "03a6ffaf6ff2b83147edf3a539340da21f88ba4d14a844d2a80a03057b1c48fd",
+  "workers": 2
+}
