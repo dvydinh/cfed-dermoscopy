@@ -1,0 +1,24 @@
+{
+  "folds_sha256": "248fae495d7857a275bec64a6536bfae607f60add68c654e74e5c31e25200a13",
+  "seed": 2026,
+  "max_lesions_per_class": 200,
+  "images": 1780,
+  "lesions": 1171,
+  "features": "torchvision ResNet-18 IMAGENET1K_V1, frozen, 512 dimensions",
+  "feature_cache": "features-c7c1c188a2363d36.npz",
+  "sklearn": "1.6.1",
+  "results": [
+    {
+      "partition": 0,
+      "OOF_BA": 0.1427159129070601,
+      "in_sample_BA": 0.9671616135349355,
+      "OOF_within_plan_band": true
+    },
+    {
+      "partition": 1,
+      "OOF_BA": 0.14313873616566813,
+      "in_sample_BA": 0.9664404237661685,
+      "OOF_within_plan_band": true
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "check": "U8",
+  "pilot_source_sha256": "03a6ffaf6ff2b83147edf3a539340da21f88ba4d14a844d2a80a03057b1c48fd",
+  "scipy_version": "1.16.3",
+  "synthetic_images": 700,
+  "tolerance": 0.02,
+  "results": [
+    {
+      "true_T": 0.7,
+      "fitted_T": 0.7000006510865245,
+      "absolute_error": 6.510865245834552e-07
+    },
+    {
+      "true_T": 2.0,
+      "fitted_T": 2.000002170627885,
+      "absolute_error": 2.170627884989784e-06
+    }
+  ]
+}

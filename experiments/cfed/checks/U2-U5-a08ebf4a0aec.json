@@ -1,0 +1,12 @@
+{
+  "teacher_config_sha256": "d97097c7b44e286faac3b5567e29380fb91629b7b4588d5fd9943f3ad460a819",
+  "torch_version": "2.14.1+cu130",
+  "dtype": "float64",
+  "seed": 2026,
+  "max_absolute_errors": {
+    "U2_one_hot_equals_B1": 0.0,
+    "U3_soft_target_gradient": 1.1102230246251565e-16,
+    "U4_score_shift_invariance": 2.220446049250313e-15,
+    "U5_prior_restoration": 8.326672684688674e-17
+  }
+}
