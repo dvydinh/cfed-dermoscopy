@@ -1,0 +1,19 @@
+{
+  "development_metadata_file_id": 4338392,
+  "development_metadata_sha256": "de17ec44cb25ea9c3f6378ba18d69224c740afd62e86ec2edc6a894d6aa663d3",
+  "development_source_counts": {
+    "rosendahl": 2259,
+    "vidir_modern": 3363,
+    "vidir_molemax": 3954,
+    "vienna_dias": 439
+  },
+  "test_manifest_sha256": "de8a4124b8423a6c2c4c9a3e3fc5a4e46193b9a03c80fed65cb2446494f34002",
+  "test_images": 1512,
+  "seen_source_images": 1195,
+  "missing_source_images": 1,
+  "s4_images": 316,
+  "s4_source_labels": [
+    "external"
+  ],
+  "s4_csv_sha256": "1acf409bae9de6365b8501874ce091a0b3f7e6798e2959ccd83d7c49472e8378"
+}
