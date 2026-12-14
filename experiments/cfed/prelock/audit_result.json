@@ -1,0 +1,19 @@
+{
+  "development_images": 10015,
+  "development_lesions": 7470,
+  "confirmed_development_images_excluded": 0,
+  "test_images": 1512,
+  "test_manifest_sha256": "de8a4124b8423a6c2c4c9a3e3fc5a4e46193b9a03c80fed65cb2446494f34002",
+  "source_folds_sha256": "248fae495d7857a275bec64a6536bfae607f60add68c654e74e5c31e25200a13",
+  "source_candidates_sha256": "4b9cee8b196b4d36fae102f6bc7822fc49ff17b65b8aca2f481c6711b6eba0fa",
+  "source_decisions_sha256": "fd017a0357ae7dd98bf58cc9e60e86804f092ad217f67f5f8822824532628041",
+  "output_sha256": {
+    "confirmed_development_exclusions.csv": "e7b53018956e82a59089223c0d47a7e7e2fcfb67eb5cb34a2830c173a5416260",
+    "confirmed_pairs.csv": "1f87f1a30441c84f55fab6c689ddab8f57300540138a31fc7b9feb74f9c61a21",
+    "fold_class_support.csv": "f33e20467b4d06750fe63b8e175bc757525178e8481184bbf90f3bf8fbd843ee",
+    "folds.csv": "248fae495d7857a275bec64a6536bfae607f60add68c654e74e5c31e25200a13",
+    "reviewed_pairs.csv": "7b3f11e0742c0b0912506b6989fb2f13f425903045f19887cac962c16eaa148f",
+    "uncertain_pairs.csv": "1f87f1a30441c84f55fab6c689ddab8f57300540138a31fc7b9feb74f9c61a21"
+  },
+  "protocol_locked": false
+}

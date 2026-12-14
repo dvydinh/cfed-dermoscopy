@@ -1,0 +1,11 @@
+{
+  "partition_seeds": [
+    0,
+    1
+  ],
+  "sklearn": "1.9.1",
+  "input_sha256": "8b18e4196b8b8ef2c87858305fdfc96dd14fe23f467668bc3bb0fb0779f4230d",
+  "folds_sha256": "248fae495d7857a275bec64a6536bfae607f60add68c654e74e5c31e25200a13",
+  "pilot_images": 1977,
+  "pilot_lesions": 1493
+}
