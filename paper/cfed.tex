@@ -1,0 +1,187 @@
+\documentclass{llncs}
+
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\DeclareGraphicsExtensions{.jpg,.png,.pdf}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{cite}
+\usepackage{url}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\renewcommand\UrlFont{\color{blue}\rmfamily\itshape}
+\emergencystretch=2em
+
+\begin{document}
+
+\title{Cross-Fitted Evidence Distillation for Seven-Class Dermoscopy}
+\titlerunning{Cross-Fitted Evidence Distillation}
+\author{Duong Le Nhat Duy \and Tran Thien Loc \and Dinh Doan Vy}
+\authorrunning{D. L. N. Duy et al.}
+
+\institute{Faculty of Computer Science and Engineering,\\
+Ho Chi Minh City University of Technology (HCMUT), VNU-HCM,\\
+Ho Chi Minh City, Vietnam}
+
+\maketitle
+
+
+\begin{abstract}
+A teacher can reproduce a training label even when it would misclassify a new lesion. We study whether excluding every view of a lesion from the teachers that label it improves seven-class dermoscopy classification. Cross-fitted evidence distillation (CFED) combines the recorded label with a temperature-scaled teacher distribution adjusted for class frequency. On 1,512 ISIC 2018 test images, mean balanced accuracy across five matched seeds rose from 76.13\% for one-hot logit adjustment to 79.64\% for CFED, a gain of 3.51 percentage points (pp, 95\% lesion-bootstrap interval 1.74 to 5.31). CFED also exceeded an in-sample distillation control by 1.75 pp (0.30 to 3.19). Melanoma recall increased by 7.13 pp and nevus recall decreased by 2.07 pp. Both ConvNeXt-Tiny students use 27.83 million parameters and one forward pass. Median single-image latency on an NVIDIA L4 was 5.89 ms for CFED and 5.93 ms for the baseline. Training five students including shared teachers took 4.899 GPU-hours of timed epochs, compared with 1.865 for the baseline.
+
+\keywords{Knowledge distillation \and Dermoscopy \and Cross-fitting}
+\end{abstract}
+
+\section{Introduction and contributions}
+We classify each dermoscopic image into one of seven diagnostic categories without patient metadata. Nevi account for 6,705 of the 10,015 HAM10000 images, compared with 115 dermatofibromas. Always predicting nevus would classify about two thirds of development images correctly but yield only $1/7$ balanced accuracy. We therefore ask whether we can improve mean per-class recall while keeping the same student architecture and single-image inference budget.
+
+A teacher that puts all its probability on the recorded label gives its student exactly the original one-hot target. Even if a particular photograph is withheld, a second view of the same lesion can still be in the teacher's training set. We therefore assign all images of a lesion to the same fold (Fig.~\ref{fig:cfed-method}). We derive how the teacher's confidence controls the change to the target, combine lesion-level cross-fitting with prior restoration for logit-adjusted students, and test this procedure against both a one-hot baseline and in-sample distillation. We measure the extra training cost separately from inference cost.
+
+\section{Related work}
+\paragraph{Class imbalance.}
+Logit adjustment incorporates class frequencies during training so that raw scores can support a class-balanced decision rule~\cite{menon2021logit}. We keep that rule fixed and change the training target. This distinction matters because an ensemble's class-balanced scores and its estimated probabilities under the development class distribution represent different quantities.
+
+\paragraph{Distillation and cross-fitting.}
+Hinton et al.~\cite{hinton2015kd} train a student to match softened teacher predictions. Menon et al.~\cite{menon2021distill} connect posterior estimation to variance reduction, and Dao et al.~\cite{dao2021crossfit} use cross-fitting to mitigate teacher overfitting. Our contribution builds on these ideas. We exclude all views of each lesion, average class-balanced evidence across teachers and transformations, and fit a fold-specific temperature before restoring the class prior. The resulting targets train one network.
+
+\paragraph{Dermoscopy.}
+HAM10000 records lesion identifiers and several diagnostic reference standards~\cite{tschandl2018ham10000}. These permit grouped fitting and an analysis restricted to histopathology. We use the fixed ISIC 2018 Task 3 test set~\cite{codella2019isic2018} to compare recipes trained under the same conditions. Published leaderboard scores can involve other data or ensembles and are outside this comparison.
+
+\section{Proposed method}
+Two partitions of HAM10000 each assign whole lesions to five folds. We fit a ConvNeXt-Tiny teacher per fold on the other four folds~\cite{liu2022convnext}. For image $i$, one teacher per partition held out its lesion. Each teacher minimizes one-hot logit-adjusted cross-entropy with the class prior of its own training fold complement. We average the softmax of raw logits over both eligible teachers and eight views per teacher (four quarter-turn rotations, with and without reflection). Let $b_i$ denote the resulting seven-class vector, with entries floored at $10^{-300}$ before taking logs. For each fold $f$ in partition zero, let $D_{-f}$ contain all development images outside $f$, and let $\pi_{-f}$ be their empirical class frequencies. We estimate $T_f$ from their held-out evidence by minimizing
+\[
+ -\sum_{j\in D_{-f}} \log\left[\operatorname{softmax}
+ \left(\frac{\log b_j}{T}+\log\pi_{-f}\right)\right]_{y_j},
+ \qquad 0.05\leq T\leq20.
+\]
+For $i$ in $f$, form a posterior estimate and a mixed target,
+\[
+ \hat p_i=\operatorname{softmax}(\log b_i/T_f+\log\pi_{-f}),\qquad
+ q_i=(1-\lambda)e_{y_i}+\lambda\hat p_i .
+\]
+With the full development prior $\pi$, student logits $s_i$ and $\lambda=0.5$, the per-image loss and prediction are
+\[
+ \mathcal L_i=-\sum_{k=1}^7 q_{ik}\log[\operatorname{softmax}(s_i+\log\pi)]_k,
+ \qquad \hat y_i=\arg\max_k s_{ik}.
+\]
+The gradient in $s_i$ is $\operatorname{softmax}(s_i+\log\pi)-q_i$. At the population optimum for a one-hot training objective, the adjusted softmax equals the posterior $p(x)$, so the raw softmax is proportional to $p_k(x)/\pi_k$. This motivates restoring the prior after scaling the evidence. Temperature fitting excludes the target fold's labels, although the teachers producing other folds' evidence can have seen that fold. The calibration folds thus share fitted teacher models.
+
+\paragraph{Why the target can change the learned classifier.}
+Let $p_k(x)=P(Y=k\mid X=x)$, $\pi_k=P(Y=k)>0$ and $K=7$. For a fixed class-loss vector $L(x)$, the class-balanced risk averages $L_Y(x)/(K\pi_Y)$. Its conditional expectation is $\sum_k p_k(x)L_k(x)/(K\pi_k)$. Replacing the observed label by the true posterior preserves the expected contribution and removes its conditional label variance. Writing $b_k\propto p_k/\pi_k$ with $\sum_k b_k=1$, the same expectation equals $b^\top L/(K b^\top\pi)$. This identity concerns a fixed loss and an oracle posterior. The implemented objective instead mixes posterior targets inside logit-adjusted cross-entropy. In practice the estimated teacher introduces bias. For a fixed teacher posterior $\hat p$ and an independent label drawn at $x$, the mixture target has bias $\lambda(\hat p-p)$ and label covariance $(1-\lambda)^2(\mathrm{diag}(p)-pp^\top)$. The change to each observed target satisfies $\lVert q_i-e_{y_i}\rVert_1=2\lambda(1-\hat p_{i,y_i})$. A teacher that assigns all mass to its training label reproduces the one-hot target exactly. Holding out the lesion gives the student a chance to learn information beyond that label, with no guarantee that every class benefits.
+
+\begin{figure}[t]
+\centering
+\begin{tabular}{c}
+\fbox{10,015 images grouped into 7,470 lesions} \\
+$\downarrow$ \\
+\fbox{Two partitions $\times$ five folds, one teacher per fold} \\
+$\downarrow$ \\
+\fbox{Pool eight views from each of two held-out teachers} \\
+$\downarrow$ \\
+\fbox{Fit $T_f$, restore $\pi_{-f}$, mix with $e_{y_i}$ at $\lambda=0.5$} \\
+$\downarrow$ \\
+\fbox{One student per seed, one forward pass per image}
+\end{tabular}
+\caption{Training path for cross-fitted evidence distillation (M). Both partitions use the same development images. Teacher eligibility is determined independently for each lesion.}
+\label{fig:cfed-method}
+\end{figure}
+
+\section{Experimental setup}
+\paragraph{Data and protocol.}
+HAM10000 contains 10,015 dermoscopic images from 7,470 lesions collected in Austria and Australia~\cite{tschandl2018ham10000}. We used HAM10000 and the ISIC 2018 Task 3 test archive under their CC BY-NC terms~\cite{codella2019isic2018}. The classes are actinic keratoses and intraepithelial carcinoma (AKIEC), basal cell carcinoma (BCC), benign keratosis-like lesions (BKL), dermatofibroma (DF), melanoma (MEL), melanocytic nevi (NV) and vascular lesions (VASC). All 1,113 melanoma images had histological confirmation. All 3,704 images confirmed by follow-up were nevi (Table~\ref{tab:cfed-ham-development}). Differences in reference standards complicate comparisons between classes.
+
+\input{tables/cfed_ham_development}
+
+\paragraph{Selection and training.}
+The pilot reserved fold 4 of partition 0 (1,977 images). Four teachers produced held-out predictions for the remaining 8,038 images. The pilot used a shared prior from those images, whereas the final calibration estimated a separate prior for each fold complement. Across two seeds, mean pilot balanced accuracy (BA) was 75.39\% at $\lambda=0.5$ and 70.89\% at $\lambda=0.9$. We chose 0.5. For MobileNetV3-Large, we selected $10^{-3}$ from $\{10^{-4},3\cdot10^{-4},10^{-3}\}$ on seed 0. We fixed the design before training the ten final teachers. Table~\ref{tab:cfed-settings} summarizes all post-pilot fits.
+
+\input{tables/cfed_settings}
+
+We initialized ConvNeXt-Tiny and MobileNetV3-Large from pretrained weights in \texttt{timm}~\cite{liu2022convnext,howard2019mobile,wightman2019timm}. We resized RGB images to $224\times224$, applied independent horizontal and vertical flips with probability 0.5, rotation within $20^\circ$, and color jitter (brightness, contrast and saturation 0.15, hue 0.02). We used ImageNet normalization, AdamW~\cite{loshchilov2019adamw}, weight decay 0.01, dropout 0.2, two warm-up epochs and cosine decay. We used final weights and a single unaugmented view for student evaluation.
+
+\paragraph{Comparisons.}
+The primary comparison pairs the proposed student (M) and the one-hot logit-adjusted baseline (B1) over seeds 0 through 4. Both use ConvNeXt-Tiny, batch size 32 and 20 training epochs. All five M fits share a single teacher pool. The objective for A-in uses the same mixture weight and fold-specific calibration as M, with probabilities pooled from the eight teachers that trained on each lesion. The primary endpoint is the difference in balanced accuracy on 1,512 official ISIC 2018 test images from 1,223 lesions. The analysis plan specifies a paired class-stratified lesion bootstrap with 10,000 draws. The prespecified sequence requires the lower endpoint of the two-sided 95\% interval to exceed zero first against B1 (R1), then against A-in (R2). The compact comparison (R3) additionally requires a pilot gain of at least 2 pp. The ConvNeXt pilot passed its own thresholds of a BA gain of at least 1 pp and a reduction in balanced negative log-likelihood (NLL), with changes of $+5.665$ pp and $-0.846$ nats, respectively. We report the fraction of the ensemble gain retained (R4) only if the ensemble contrast excludes zero.
+
+\paragraph{Test set and uncertainty.}
+Before scoring, the team checked class counts and identifiers and reviewed 349 pairs flagged by perceptual hashing. We found no matching image or lesion identifiers and judged all candidate pairs to be different. We evaluated the frozen models once on the official ISIC test set~\cite{codella2019isic2018}. BA is the arithmetic mean of the seven image-level class recalls. Bootstrap draws resample lesions within diagnosis and retain their images, using the same draws for all fitted arms and seeds. We report percentile intervals conditional on these fits. The same draws apply to all paired comparisons.
+
+\paragraph{Controls.}
+B0 uses ordinary cross-entropy. B2 averages the eight in-sample teachers' single-view probabilities at temperature 4. Its objective adds 0.1 times the hard-label logit-adjusted loss to $0.9\cdot4^2$ times the KL divergence from this average to the student's temperature-4 distribution. B1-long doubles the baseline schedule to 40 epochs. C1 and CM repeat the baseline and CFED recipes with MobileNetV3-Large. E averages the ten teachers' softmax probabilities on one view. We trained all baselines within this study. B1 controls student compute, and B1-long tests a longer schedule. Neither matches the total cost of training the teacher pool.
+\paragraph{Secondary outcomes.}
+We report macro-F1 and macro one-versus-rest AUROC. Tail recall averages AKIEC, DF and VASC recalls. The malignant group comprises MEL, BCC and AKIEC. Balanced NLL averages the seven class means of $-\log[\operatorname{softmax}(s/T)]_y$. Top-label expected calibration error (ECE) uses 15 equal-width bins of the maximum probability after restoring $\pi$, with each absolute accuracy--confidence gap weighted by its image fraction. These two metrics use different class priors. For plain CE (B0), we report the same prior transformation for comparability with the locked evaluator, although its raw logits already incorporate class frequencies. We use $T=1$ by default and also evaluate the shared development temperature $T^*$ for one-hot controls. Secondary intervals are pointwise.
+
+\section{Results and analysis}
+\subsection{Development results}
+\paragraph{Confidence by diagnosis.}
+Figure~\ref{fig:cfed-d1} shows the teacher probability assigned to the recorded diagnosis before mixing in the one-hot label. The held-out and in-sample means were 0.967 and 0.991 for nevi, 0.315 and 0.591 for dermatofibroma, and 0.409 and 0.648 for melanoma. For melanoma, mean entropy was similar (0.518 and 0.520 nats) despite the increase in probability of the recorded class. For actinic keratoses and intraepithelial carcinoma, in-sample top-class agreement was 81.65\%, while mean probability of the recorded class was 0.635.
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/figure_2_D1.pdf}
+\caption{Mean teacher probability of the recorded diagnosis for each HAM10000 class. Each point averages over development images. The two ensembles use two held-out teachers and eight in-sample teachers per image, respectively.}
+\label{fig:cfed-d1}
+\end{figure}
+
+\paragraph{Training cost.}
+The ten teachers took 3.036 GPU-hours. Five M students sharing those teachers brought the total to 4.899 GPU-hours, or 2.63 times the 1.865 GPU-hours for five B1 fits. If only one student is deployed and teachers must be trained from scratch, the ratio is 9.10 to 9.17 across the five matched seeds. The full training matrix consumed 23.12 GPU-hours across training epochs for ten teachers and fifty students. These figures measure cumulative epoch time. Pilot runs, target construction, checkpoint writes outside the timed epochs, and inference benchmarking are outside this accounting.
+
+\subsection{Official test results}
+\paragraph{Prespecified comparisons.}
+M increased mean BA from 76.13\% to 79.64\%, a gain of 3.51 pp (95\% interval 1.74 to 5.31, R1). Mean macro-F1 increased from 75.25\% to 76.97\% (Table~\ref{tab:cfed-test-main}). The paired BA gain ranged from 1.64 to 5.10 pp across the five seeds (Table~\ref{tab:cfed-seeds}). The held-out recipe exceeded the in-sample recipe by 1.75 pp (95\% interval 0.30 to 3.19), satisfying R2. This estimates the difference between the two implemented recipes, which also differ in the number of eligible teachers. Against the conventional distillation baseline B2, the difference was +5.74 pp (Table~\ref{tab:cfed-contrasts}).
+\input{tables/cfed_test_main}
+\input{tables/cfed_contrasts}
+\input{tables/cfed_seeds}
+
+\paragraph{Compact model and ensemble.}
+MobileNetV3-Large gained 3.18 pp with CFED (CM) relative to one-hot training (C1). The development pilot had yielded $-1.716$ pp, closing the confirmatory compact-model comparison (R3) before test scoring. We therefore report this contrast descriptively. For CM versus B1 the lower bound was $-2.55$ pp, below the prespecified non-inferiority margin of $-2.00$ pp. The ensemble (E) scored 76.52\% BA and 77.30\% macro-F1. Its BA difference from B1 was $+0.39$ pp (95\% interval $-1.35$ to $+2.15$). We omitted the retention ratio because its denominator could be zero (R4).
+
+\paragraph{What the ablations show.}
+On seeds 0--2, BA was 75.92\% for B1, 73.76\% for B1-long and 79.97\% for M. Doubling the baseline schedule did not recover the gain (Table~\ref{tab:cfed-ablation}). Increasing the teacher weight to 0.9 or 1.0 reduced mean BA by 3.06 and 5.07 pp, respectively. Ab2, using one partition and one view, scored 0.43 pp above M on BA and 0.44 pp below it on macro-F1. Because Ab2 changes both the number of teachers and the number of views, the comparison cannot isolate either factor. Its BA suggests that a less expensive training procedure deserves separate evaluation. Ab3 fixed the evidence temperature at one and scored 0.76 pp below M. These three-seed comparisons describe sensitivity to the training targets.
+\input{tables/cfed_ablation}
+
+\paragraph{Class effects and failures.}
+Melanoma recall increased by 7.13 pp (95\% interval 3.26 to 10.99), while nevus recall decreased by 2.07 pp ($-3.16$ to $-0.99$). AKIEC had the largest point estimate (+7.44 pp), but its lower bound was exactly zero. Figure~\ref{fig:cfed-recall} gives all seven contrasts. On the 786 histopathology-confirmed images, BA was 71.36\% for M and 67.12\% for B1, below each model's overall result. On 316 images labeled external, BA was 81.27\% for M and 79.06\% for B1, while tail recall was 80.66\% and 81.37\%, respectively (Table~\ref{tab:cfed-subsets}). All 1,512 images contributed to the primary endpoint, including one with no source label.
+
+\paragraph{Paired errors.}
+Across the full set, 33 images were correctly classified by B1 and misclassified by M in at least three paired seeds. Of these 33 images, 24 were nevi, five melanomas, three benign keratoses and one basal cell carcinoma. Averaged over seeds, melanoma images classified as nevi fell from 45.2 to 31.0 per run, while nevi classified as melanoma rose from 36.8 to 51.6. The opposing changes have similar counts but different recall effects because the test set contains 171 melanomas and 909 nevi. Figure~\ref{fig:cfed-failures} ranks cases by mean loss under M across all five seeds. This ranking measures error severity under M independently of the paired disagreement criterion.
+\input{tables/cfed_subsets}
+\begin{figure}[tb]
+\centering\includegraphics[width=.92\linewidth]{figures/cfed_recall.pdf}
+\caption{Per-class recall difference on the official test set, with pointwise 95\% paired lesion-bootstrap intervals. Positive values favor M.}\label{fig:cfed-recall}
+\end{figure}
+
+\paragraph{Inference cost.}
+We benchmarked seed-0 students and the ten-teacher ensemble on an Intel Xeon at 2.20 GHz (four PyTorch threads) and an NVIDIA L4. The benchmark timed FP32 forward passes in inference mode on synthetic $224\times224$ RGB inputs already on the device. Each model ran 50 warm-up passes followed by 200 timed passes at batch size one. Throughput used two warm-up batches and five timed batches of 64. GPU timings included synchronization. The measurements exclude image decoding and preprocessing.
+
+B1 and M use identical architectures and operation counts. Their median L4 latencies differed by 0.04 ms. On the Xeon, their medians differed by 28.58 ms despite identical model structure. Each model was measured in one sequential block per device, so run order and changes in available compute could affect timings. We attribute the equal operation counts to the shared architecture and treat timing differences within an architecture as descriptive.
+
+\paragraph{Compact inference.}
+Table~\ref{tab:cfed-efficiency} and Fig.~\ref{fig:cfed-cost} show how the trade-off depends on hardware and batch size. On the Xeon, CM took 17.11 ms per image compared with 97.45 ms for B1. On the L4, B1 had lower single-image latency (5.93 versus 6.57 ms), while CM processed 2,547 versus 507 images/s at batch 64. CM used 84.9\% fewer parameters than B1. The measured CPU advantage applies to the tested Xeon configuration. The compact-model accuracy comparison remains descriptive under the pilot rule.
+
+\paragraph{Calibration.}
+Comparing the unscaled models, balanced NLL was 1.309 for B1 and 0.573 for M. Top-label ECE after prior restoration was 0.126 and 0.042, respectively. Applying the shared temperature $T^*=2.1031$ estimated from all held-out development predictions reduced B1 balanced NLL to 0.760 and ECE to 0.093. Table~\ref{tab:cfed-calibration} gives the corresponding results for the other controls. The shared temperature was fitted on teacher predictions, so this comparison does not establish superiority over a temperature optimized separately for each student.
+\input{tables/cfed_calibration}
+\input{tables/cfed_efficiency}
+\begin{figure}[tb]
+\centering\includegraphics[width=.9\linewidth]{figures/cfed_accuracy_cost.pdf}
+\caption{Test balanced accuracy versus median single-image latency. Horizontal bars span the first and third latency quartiles. Student accuracy averages five seeds. Latency uses seed 0. E uses all ten teachers.}\label{fig:cfed-cost}
+\end{figure}
+\begin{figure}[tb]
+\centering\includegraphics[width=\linewidth]{figures/cfed_failure_cases.pdf}
+\caption{Three official ISIC 2018 test images with the highest mean balanced-logit loss under M. Each panel gives the official image ID, reference diagnosis and mean loss in nats. Images from the ISIC 2018 Task 3 official test archive~\cite{codella2019isic2018}.}\label{fig:cfed-failures}
+\end{figure}
+
+\section{Limitations}
+The confidence comparison characterizes development targets. M uses two held-out teachers per lesion and A-in uses eight in-sample teachers, limiting attribution to teacher exposure alone. Lesion identifiers cannot establish patient independence. The lesion bootstrap does not quantify uncertainty over a new teacher ensemble or over hospitals. The official test uses the same seven diagnostic categories, and the external-source label groups images without identifying individual institutions. Verification also varies by diagnosis. The nevus recall decrease matters when interpreting the improvement in the class average. These results establish performance on the study endpoint and leave clinical utility untested.
+
+\paragraph{Earlier experiments.} An earlier exploratory HAM experiment with an entropy-dependent metadata gate yielded +0.162 pp BA over fixed fusion (95\% interval $-0.056$ to $+0.446$). A subsequent calibration head improved melanoma NLL over vector scaling but had higher overall NLL by 0.052 nats per image. Those experiments used a different HAM split and endpoint. Their results motivated the change to a training-time intervention. We excluded them from the CFED comparisons.
+
+\section{Conclusion}
+With training schedules and student architecture matched, CFED gained 3.51 pp in balanced accuracy over logit-adjusted training at the same inference operation count. The held-out recipe also outperformed in-sample target construction. The extra training cost and the recall loss on nevi qualify the benefit. Compact-model non-inferiority to the full baseline remains unresolved.
+
+\paragraph{AI assistance.}
+The authors used AI tools for experimental planning, code development, analysis of saved results and manuscript preparation. All predictions were produced by the trained classifiers.
+
+\bibliographystyle{splncs04}
+\bibliography{references}
+\end{document}
