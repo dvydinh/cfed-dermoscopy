@@ -1,0 +1,33 @@
+\begin{table}[tb]
+    \centering
+    \caption{Single-image latency in ms as median [first quartile, third quartile] and throughput in images/s at batch 64. The lower panel reports model size, convolution and linear FLOPs, and peak allocated GPU memory in MiB.}
+    \label{tab:cfed-efficiency}
+    \begingroup
+    \setlength{\tabcolsep}{3pt}
+    \begin{tabular}{lrrrr}
+    \toprule
+    & \multicolumn{2}{c}{Latency (ms)} & \multicolumn{2}{c}{Images/s} \\
+    \cmidrule(lr){2-3}\cmidrule(lr){4-5}
+    Arm & Xeon & L4 & Xeon & L4 \\
+    \midrule
+B1 & 97.45 [90.91, 106.56] & 5.93 [5.90, 5.95] & 13.79 & 507.2 \\
+M & 68.87 [64.36, 92.45] & 5.89 [5.85, 5.98] & 14.36 & 499.6 \\
+C1 & 21.58 [21.08, 22.35] & 6.66 [6.52, 6.81] & 65.75 & 2558.6 \\
+CM & 17.11 [16.57, 17.92] & 6.57 [6.49, 6.67] & 64.45 & 2547.4 \\
+E & 665.78 [654.79, 883.43] & 59.87 [59.36, 61.07] & 1.43 & 48.4 \\
+\bottomrule
+    \end{tabular}
+    \par\medskip
+    \begin{tabular}{lrrrr}
+    \toprule
+    Arm & Params (M) & GFLOPs & Peak (batch 1) & Peak (batch 64) \\
+    \midrule
+B1 & 27.83 & 8.91 & 138.7 & 970.5 \\
+M & 27.83 & 8.91 & 138.7 & 970.0 \\
+C1 & 4.21 & 0.43 & 41.8 & 561.2 \\
+CM & 4.21 & 0.43 & 41.8 & 561.2 \\
+E & 278.26 & 89.10 & 1102.8 & 1933.3 \\
+\bottomrule
+    \end{tabular}
+    \endgroup
+    \end{table}

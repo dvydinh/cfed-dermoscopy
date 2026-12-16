@@ -1,0 +1,23 @@
+\begin{table}[tb]
+\centering
+\caption{Calibration metrics averaged over seeds. The shared development temperature is applied to the indicated one-hot models. Lower is better.}
+\label{tab:cfed-calibration}
+\begingroup
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrr}
+\toprule
+Arm & Bal. NLL & ECE & Bal. NLL ($T^*$) & ECE ($T^*$) \\
+\midrule
+B0 & 1.7141 & 0.1406 & 0.9516 & 0.1119 \\
+B1 & 1.3086 & 0.1255 & 0.7599 & 0.0933 \\
+B1-long & 1.5651 & 0.1368 & 0.8680 & 0.1070 \\
+C1 & 1.1914 & 0.1215 & 0.7906 & 0.0843 \\
+B2 & 1.6874 & 0.1385 & -- & -- \\
+A-in & 0.6321 & 0.0660 & -- & -- \\
+M & 0.5730 & 0.0421 & -- & -- \\
+CM & 0.6904 & 0.0581 & -- & -- \\
+E & 0.7424 & 0.0921 & -- & -- \\
+\bottomrule
+\end{tabular}
+\endgroup
+\end{table}

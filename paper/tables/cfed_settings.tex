@@ -1,0 +1,17 @@
+\begin{table}[tb]
+\centering
+\caption{Training settings from the 60 completed runs. The first row includes ten teachers. Only B1-long uses the extended schedule.}
+\label{tab:cfed-settings}
+\begingroup
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrrl}
+\toprule
+Architecture & Fits & Batch & Peak LR & Epochs & Autocast \\
+\midrule
+ConvNeXt-Tiny & 47 & 32 & 0.0001 & 20 & bfloat16 \\
+ConvNeXt-Tiny & 3 & 32 & 0.0001 & 40 & bfloat16 \\
+MobileNetV3-Large & 10 & 32 & 0.001 & 20 & bfloat16 \\
+\bottomrule
+\end{tabular}
+\endgroup
+\end{table}
